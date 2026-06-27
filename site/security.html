@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Security — Traccr</title>
+<link rel="stylesheet" href="page.css" />
+</head>
+<body>
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">Traccr</a>
+    <nav class="nav-center">
+      <a href="product.html">Product</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html" class="cur">Security</a>
+      <a href="customers.html">Customers</a>
+    </nav>
+    <div class="nav-right">
+      <a href="contact.html">Talk to us</a>
+      <a href="get-started.html" class="btn btn-dark">Get Started <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="mast">
+  <div class="wrap">
+    <a href="index.html" class="backlink">← Back to home</a>
+    <div class="mast-grid">
+      <div>
+        <div class="kicker"><span class="rule"></span><span class="eyebrow">Security · 03</span></div>
+        <h1>It's your payroll and your revenue. It's held to that standard.</h1>
+      </div>
+      <p class="lead">Encrypted, access-controlled and fully auditable — <span class="em">so the most sensitive numbers in your agency stay exactly where they should.</span></p>
+    </div>
+    <div class="mast-rule"></div>
+  </div>
+</section>
+
+<section class="block tight">
+  <div class="wrap">
+    <div class="approach">
+      <div>
+        <span class="eyebrow">Our approach</span>
+        <p class="ap-line">The ledger is only worth trusting if no one can quietly change it.</p>
+      </div>
+      <p class="ap-r">That belief shapes every decision below — from who can see a payout figure, to what gets written down the moment one is edited. Nothing about the money happens off the record.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block tight">
+  <div class="wrap">
+    <div class="bhead"><span class="ix">i.</span><h2>Four ways it stays safe.</h2></div>
+    <div class="seclist">
+      <div class="secitem">
+        <div class="sh"><span class="sk">Payments</span>Handled by Stripe</div>
+        <div class="sb">Money moves through Stripe's infrastructure. Card data and bank details never sit in a spreadsheet, a chat, or an inbox.
+          <span class="note">PCI-grade handling, without you touching raw payment data.</span></div>
+      </div>
+      <div class="secitem">
+        <div class="sh"><span class="sk">Storage</span>Encryption at rest</div>
+        <div class="sb">Your financial records are encrypted where they live, not only in transit — so a copied database is useless on its own.
+          <span class="note">At-rest and in-transit, end to end.</span></div>
+      </div>
+      <div class="secitem">
+        <div class="sh"><span class="sk">Access</span>Role-based by design</div>
+        <div class="sb">Managers, chatters and VAs each see only what their role needs. Sensitive payout figures stay with the people who own them.
+          <span class="note">Least-privilege access, set per role.</span></div>
+      </div>
+      <div class="secitem">
+        <div class="sh"><span class="sk">Accountability</span>A full audit trail</div>
+        <div class="sb">Every sale, withdrawal, payout and edit is logged — so you can always answer who changed a number, and exactly when.
+          <span class="note">Nothing happens to the money off the record.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="endcap">
+  <div class="wrap">
+    <div class="endcta">
+      <span class="et">Want the detail for your team?</span>
+      <div class="ebtns">
+        <a href="contact.html" class="btn btn-dark">Book a demo <span class="arrow">→</span></a>
+        <a href="pricing.html" class="btn btn-outline">View pricing</a>
+      </div>
+    </div>
+    <a href="pricing.html" class="upnext">
+      <span class="un-ix">04</span>
+      <span class="un-body">
+        <span class="un-kicker"><span class="k-rule"></span>Up next · Pricing</span>
+        <span class="un-title">From $49 a month</span>
+        <span class="un-desc">Three tiers that scale with your agency. Start small, change whenever you grow.</span>
+      </span>
+      <span class="un-go"><svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 5l7 7-7 7"/></svg></span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a href="index.html" class="logo">Traccr</a><p>The financial control center for creator agencies.</p></div>
+      <div class="foot-col"><h4>Product</h4><a href="product.html">Features</a><a href="integrations.html">Integrations</a><a href="pricing.html">Pricing</a><a href="security.html">Security</a></div>
+      <div class="foot-col"><h4>Company</h4><a href="customers.html">Customers</a><a href="contact.html">Book a demo</a><a href="contact.html">About</a><a href="contact.html">Careers</a></div>
+      <div class="foot-col"><h4>Resources</h4><a href="contact.html">FAQ</a><a href="contact.html">Help center</a><a href="contact.html">Support</a></div>
+      <div class="foot-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="security.html">Security</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 Traccr</span><span>For agency owners</span></div>
+  </div>
+</footer>
+
+<script>
+  const h = document.getElementById('hdr');
+  const s = () => h.classList.toggle('scrolled', window.scrollY > 8);
+  addEventListener('scroll', s, { passive: true }); s();
+</script>
+</body>
+</html>

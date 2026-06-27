@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Traccr — The financial control center for creator agencies</title>
+<style>
+  :root {
+    --serif: Georgia, "Times New Roman", ui-serif, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --ink: #0a0a0a;
+    --ink-soft: #1f2937;
+    --gray: #6b7280;
+    --muted: #9ca3af;
+    --line: #e5e7eb;
+    --line-soft: #f0f0f0;
+    --fill: #f6f6f5;
+    --fill-2: #f3f4f6;
+    --green-bg: #ecfdf3;
+    --green: #16a34a;
+    --green-line: #d1fadf;
+    --red-bg: #fef2f2;
+    --red: #dc2626;
+    --maxw: 1140px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  .serif { font-family: var(--serif); }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--sans); font-size: 14.5px; font-weight: 500;
+    padding: 12px 19px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; transition: all .18s ease; white-space: nowrap;
+  }
+  .btn .arrow { transition: transform .18s ease; }
+  .btn:hover .arrow { transform: translateX(3px); }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-dark:hover { background: #262626; }
+  .btn-outline { background: #fff; color: var(--ink); border-color: #d6d6d6; }
+  .btn-outline:hover { border-color: var(--ink); }
+
+  /* ---------- Nav ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85);
+    backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid transparent; transition: border-color .25s ease;
+  }
+  header.scrolled { border-bottom-color: var(--line); }
+  .nav { display: flex; align-items: center; height: 64px; gap: 40px; }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 21px; letter-spacing: -.01em; }
+  .nav-center { display: flex; gap: 30px; flex: 1; }
+  .nav-center a { font-size: 14.5px; color: #374151; transition: color .15s; }
+  .nav-center a:hover { color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 22px; }
+  .nav-right a { font-size: 14.5px; }
+  .nav-right a:not(.btn) { color: #374151; }
+  .nav-right a:not(.btn):hover { color: var(--ink); }
+  .nav-right .btn { padding: 10px 16px; }
+  .nav-right .btn-dark { color: #fff; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 70px 0 86px; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 500px 1fr; gap: 64px; align-items: center; }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 400; line-height: 1.07;
+    font-size: 64px; letter-spacing: -.02em;
+    margin: 20px 0 22px;
+  }
+  .hero p.lead { font-size: 16.5px; color: #4b5563; line-height: 1.62; max-width: 27em; }
+  .hero-cta { display: flex; gap: 12px; margin: 30px 0 16px; }
+  .fineprint { font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- Preview: simple "Your team" card ---------- */
+  .preview { position: relative; display: flex; flex-direction: column; align-items: stretch; max-width: 430px; margin-left: auto; width: 100%; }
+  .card {
+    width: 100%; background: #fff; border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: 0 28px 58px -30px rgba(17,24,39,.22), 0 6px 16px -12px rgba(17,24,39,.09);
+    padding: 22px 22px 24px;
+  }
+  /* gentle, one-time welcome entrance — calm, no looping motion */
+  .card-head, .team .row { opacity: 0; animation: riseIn .7s cubic-bezier(.22,1,.36,1) forwards; }
+  .card-head { animation-delay: .05s; }
+  .team .row.r1 { animation-delay: .18s; }
+  .team .row.r2 { animation-delay: .30s; }
+  .team .row.r3 { animation-delay: .42s; }
+  .team .row.r4 { animation-delay: .54s; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* calm "live" status + drifting roster highlight */
+  .card-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #6b7280; }
+  .card-status .sdot { width: 7px; height: 7px; border-radius: 50%; background: #0a0a0a; position: relative; flex-shrink: 0; }
+  .card-status .sdot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid rgba(10,10,10,.30); animation: softpulse 2.6s ease-out infinite; }
+  @keyframes softpulse { 0% { transform: scale(.55); opacity: .7; } 100% { transform: scale(1.85); opacity: 0; } }
+  .team .row { border-radius: 10px; transition: background-color .7s ease, box-shadow .7s ease; }
+  .team .row.active { background-color: #f6f6f5; box-shadow: inset 2px 0 0 #0a0a0a; }
+  /* presence dots on avatars — gray idle, black when the highlight reaches them */
+  .team .avatar { position: relative; }
+  .team .avatar::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px;
+    border-radius: 50%; background: #c8c8c8; border: 2px solid #fff; transition: background-color .6s ease; }
+  .team .row.active .avatar::after { background: #0a0a0a; }
+
+  /* live activity ticker */
+  .activity { display: flex; align-items: center; gap: 9px; margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--line-soft); font-size: 12.5px; color: #6b7280; overflow: hidden; }
+  .activity .adot { width: 7px; height: 7px; border-radius: 50%; background: #0a0a0a; flex-shrink: 0; position: relative; }
+  .activity .adot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid rgba(10,10,10,.30); animation: softpulse 2.6s ease-out infinite; }
+  .activity .atext { transition: opacity .45s ease, transform .45s ease; white-space: nowrap; }
+  .activity .atext.swap { opacity: 0; transform: translateY(5px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-head, .team .row { opacity: 1; animation: none; }
+    .card-status .sdot::after, .activity .adot::after { animation: none; }
+    .team .row.active { background-color: transparent; box-shadow: none; }
+    .team .row.active .avatar::after { background: #c8c8c8; }
+  }
+
+  .card-head { display: flex; align-items: center; gap: 11px; margin-bottom: 6px; }
+  .dots { display: flex; gap: 5px; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; background: #dcdcdc; }
+  .card-title { font-size: 14px; color: #4b5563; font-weight: 500; }
+  .card-badge { margin-left: auto; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; font-weight: 500; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+
+  .row {
+    display: flex; align-items: center; gap: 13px; padding: 12px 2px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .row:first-of-type { border-top: 0; }
+  .avatar {
+    width: 37px; height: 37px; border-radius: 50%; background: var(--fill-2);
+    display: grid; place-items: center; font-size: 12.5px; color: #6b7280; font-weight: 600; flex-shrink: 0;
+  }
+  .row .name { font-size: 15px; color: var(--ink); }
+  .row .who { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+  .row .who .meta { font-size: 12px; color: var(--muted); }
+  .row .right { margin-left: auto; display: flex; align-items: center; gap: 11px; }
+  .pill { font-size: 12px; padding: 4px 11px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
+  .pill-dark { background: var(--ink); color: #fff; }
+  .pill-gray { background: var(--fill-2); color: #6b7280; }
+  .pill-paid {
+    background: var(--green-bg); color: var(--green); display: inline-flex; align-items: center; gap: 5px;
+    transition: opacity .35s ease, transform .45s cubic-bezier(.34,1.56,.64,1);
+  }
+  .amount { font-size: 15px; color: var(--ink); font-weight: 600; }
+
+  /* Comparison demo animation (enabled by JS so it degrades to fully-visible w/o JS) */
+  .cmp-anim .pill-paid { opacity: 0; transform: scale(.4); }
+  .cmp-anim .pill-paid.in { opacity: 1; transform: scale(1); }
+  .cmp-anim .badge-allpaid { opacity: 0; transition: opacity .4s ease; }
+  .cmp-anim .badge-allpaid.in { opacity: 1; }
+  .cmp-anim .vt-row { opacity: 0; transform: translateY(8px); transition: opacity .4s ease, transform .4s ease; }
+  .cmp-anim .vt-row.in { opacity: 1; transform: none; }
+  td.ref-err .box { animation: errpulse 1.6s ease-in-out infinite; }
+  @keyframes errpulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    50% { box-shadow: 0 0 0 4px rgba(220,38,38,.12); }
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section { padding: 92px 0; }
+  .center { text-align: center; }
+  .sec-head { max-width: 720px; margin: 0 auto; }
+  .sec-head h2 {
+    font-family: var(--serif); font-weight: 400; letter-spacing: -.02em;
+    font-size: 44px; line-height: 1.1; margin: 14px 0 12px;
+  }
+  .sec-head p { font-size: 16.5px; color: var(--gray); }
+
+  /* ---------- Comparison ---------- */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 100%; margin: 52px auto 0; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 16px 38px -30px rgba(17,24,39,.22); }
+  .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .panel-head .t { font-size: 14px; color: var(--ink); font-weight: 700; }
+
+  /* spreadsheet */
+  .formula { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 14px; }
+  .formula .ref { font-family: var(--sans); font-size: 13px; color: #6b7280; border-right: 1px solid var(--line); padding-right: 10px; }
+  .formula .fx { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; color: #111; min-height: 16px; }
+  .caret { display: inline-block; width: 1.5px; height: 1.05em; background: #111; margin-left: 1px; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .bcell { transition: box-shadow .12s ease; }
+  .bcell.typing { box-shadow: inset 0 0 0 2px #2563eb; }
+  .card-badge { transition: opacity .35s ease; }
+  table.sheet { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.sheet th, table.sheet td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; color: #374151; }
+  table.sheet thead th { background: #fafafa; color: #9ca3af; font-weight: 500; text-align: center; }
+  table.sheet th.rownum { background: #fafafa; color: #9ca3af; font-weight: 500; text-align: center; width: 30px; }
+  td.ref-err { color: var(--red); }
+  td.ref-err .box { display: inline-block; border: 1.5px solid var(--red); border-radius: 4px; padding: 1px 8px; }
+  tr.selected th.rownum { outline: 2px solid var(--ink); outline-offset: -2px; position: relative; }
+
+  .divider-thick { height: 3px; background: var(--ink); border: 0; margin: 14px 0; border-radius: 2px; }
+  .total-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 2px 2px; }
+  .total-row .lbl { font-size: 14.5px; color: #4b5563; }
+  .total-row .val { font-family: var(--serif); font-weight: 700; font-size: 22px; }
+
+  .trusted { text-align: center; margin-top: 56px; }
+  .trusted .eyebrow { display: block; }
+
+  /* ---------- Logo strip ---------- */
+  .logos { padding-top: 0; }
+  .logo-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 50px; margin-top: 28px; }
+  .logo-row span { color: #b3b3b3; font-size: 19px; }
+  .lg-sans { font-family: var(--sans); font-weight: 600; letter-spacing: .04em; }
+  .lg-serif { font-family: var(--serif); font-style: italic; }
+  .lg-caps { text-transform: uppercase; letter-spacing: .12em; font-size: 16px; }
+
+  /* ---------- Explore accordion ---------- */
+  .explore-list { max-width: var(--maxw); margin: 48px auto 0; }
+  .ex-row {
+    position: relative; z-index: 0;
+    display: flex; align-items: center; gap: 22px; padding: 26px 24px;
+    border-top: 1px solid var(--line); border-radius: 14px;
+    transition: background .3s ease, transform .35s cubic-bezier(.22,1,.36,1),
+                box-shadow .35s cubic-bezier(.22,1,.36,1);
+    cursor: pointer;
+  }
+  .ex-row.on {
+    background: #f6f6f5; border-top-color: transparent; z-index: 2;
+    transform: translateY(-4px) scale(1.012);
+    box-shadow: 0 22px 48px -26px rgba(17,24,39,.30), 0 4px 14px -8px rgba(17,24,39,.12);
+  }
+  .ex-row + .ex-row.on { border-top-color: transparent; }
+  .ex-icon {
+    width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center; border: 1px solid var(--line); background: #fff;
+    transition: background .3s ease, border-color .3s ease, transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .ex-row.on .ex-icon { transform: scale(1.06); }
+  .ex-icon svg { width: 22px; height: 22px; stroke: #111; fill: none; stroke-width: 1.6; }
+  .ex-row.on .ex-icon { background: var(--ink); border-color: var(--ink); }
+  .ex-row.on .ex-icon svg { stroke: #fff; }
+  .ex-body { flex: 1; }
+  .ex-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 7px; letter-spacing: .04em; }
+  .ex-meta .idx { font-family: var(--serif); font-style: italic; margin-right: 8px; }
+  .ex-meta .lbl { text-transform: uppercase; letter-spacing: .14em; }
+  .ex-title { font-family: var(--serif); font-size: 25px; font-weight: 400; letter-spacing: -.01em; }
+  .ex-desc { font-size: 15px; color: var(--gray); margin-top: 7px; max-width: 62ch; line-height: 1.55; }
+  .ex-link { font-size: 14.5px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ex-link .arrow { transition: transform .18s; }
+  .ex-row:hover .ex-link .arrow { transform: translateX(3px); }
+
+  /* ---------- Final CTA ---------- */
+  .final { padding: 120px 0; text-align: center; }
+  .final h2 { font-family: var(--serif); font-weight: 400; font-size: 56px; letter-spacing: -.02em; line-height: 1.05; }
+  .final p { font-size: 16.5px; color: var(--gray); margin: 18px 0 32px; }
+  .final .hero-cta { justify-content: center; }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 64px 0 40px; }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 40px; }
+  .foot-brand .logo { display: inline-block; margin-bottom: 14px; }
+  .foot-brand p { font-size: 15px; color: var(--gray); max-width: 22ch; line-height: 1.5; }
+  .foot-col h4 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 16px; }
+  .foot-col a { display: block; font-size: 15px; color: #374151; margin-bottom: 12px; }
+  .foot-col a:hover { color: var(--ink); }
+  .foot-bottom { display: flex; justify-content: space-between; margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .nav-center { display: none; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .compare { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .ex-row { flex-wrap: wrap; }
+    .ex-link { width: 100%; margin-left: 82px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .nav-right a:not(.btn) { display: none; }
+    .hero-cta { flex-direction: column; align-items: flex-start; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="#" class="logo">Traccr</a>
+    <nav class="nav-center">
+      <a href="#explore">Product</a>
+      <a href="#explore">Pricing</a>
+      <a href="#explore">Security</a>
+      <a href="#why">Customers</a>
+    </nav>
+    <div class="nav-right">
+      <a href="contact.html">Talk to us</a>
+      <a href="get-started.html" class="btn btn-dark">Get Started <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Financial OS for creator agencies</span>
+      <h1>The money side of your agency, finally under control.</h1>
+      <p class="lead">Per-person payouts, every revenue stream, and real profit — calculated automatically and paid in one click. The part that usually lives in a spreadsheet nobody trusts.</p>
+      <div class="hero-cta">
+        <a href="get-started.html" class="btn btn-dark">Get Started <span class="arrow">→</span></a>
+        <a href="#why" class="btn btn-outline">See how it works</a>
+      </div>
+      <p class="fineprint">No credit card to explore · Cancel anytime</p>
+    </div>
+
+    <div class="preview">
+      <div class="card team">
+        <div class="card-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="card-title">Your team</span>
+          <span class="card-status"><span class="sdot"></span>Live</span>
+        </div>
+        <div class="row r1"><div class="avatar">MA</div><div class="who"><span class="name">Mara</span><span class="meta">OnlyFans · Fansly</span></div><div class="right"><span class="pill pill-gray">Model</span></div></div>
+        <div class="row r2"><div class="avatar">RI</div><div class="who"><span class="name">Rin</span><span class="meta">Fanvue · Reddit</span></div><div class="right"><span class="pill pill-gray">Model</span></div></div>
+        <div class="row r3"><div class="avatar">KO</div><div class="who"><span class="name">Koa</span><span class="meta">OnlyFans inbox · live</span></div><div class="right"><span class="pill pill-gray">Chatter</span></div></div>
+        <div class="row r4"><div class="avatar">AM</div><div class="who"><span class="name">Amir</span><span class="meta">All platforms</span></div><div class="right"><span class="pill pill-dark">Manager</span></div></div>
+        <div class="activity">
+          <span class="adot"></span>
+          <span class="atext" id="atext">Mara's OnlyFans earnings synced · $4,820</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WHY / COMPARISON ===================== -->
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Why Traccr</span>
+      <h2>The same payout run, both ways.</h2>
+      <p>One's still fighting a formula. The other already paid everyone.</p>
+    </div>
+
+    <div class="compare">
+      <!-- Spreadsheet -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="t">Excel Spreadsheet</span>
+          <span class="card-badge badge-red">Error</span>
+        </div>
+        <div class="formula">
+          <span class="ref" id="cellref">B9</span>
+          <span class="fx" id="fx">=SUM(B2:B8)</span>
+        </div>
+        <table class="sheet">
+          <thead><tr><th class="rownum"></th><th>A</th><th>B</th><th>C</th></tr></thead>
+          <tbody>
+            <tr><th class="rownum">2</th><td>Mara</td><td class="bcell">2140</td><td>25%</td></tr>
+            <tr><th class="rownum">3</th><td>Sergio</td><td class="bcell">6820</td><td>70%</td></tr>
+            <tr><th class="rownum">4</th><td>Tess</td><td class="bcell">1500</td><td>flat</td></tr>
+            <tr><th class="rownum">5</th><td>Deno</td><td class="bcell">2990</td><td>25%</td></tr>
+            <tr class="selected"><th class="rownum">9</th><td>Total</td><td class="ref-err" id="refcell"><span class="box">#REF!</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Traccr -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="t">Traccr</span>
+          <span class="card-badge badge-green badge-allpaid">All paid ✓</span>
+        </div>
+        <div class="row vt-row"><div class="avatar">MA</div><div class="name">Mara</div><div class="right"><span class="amount">$2,140</span><span class="pill pill-paid">✓ Paid</span></div></div>
+        <div class="row vt-row"><div class="avatar">SE</div><div class="name">Sergio</div><div class="right"><span class="amount">$6,820</span><span class="pill pill-paid">✓ Paid</span></div></div>
+        <div class="row vt-row"><div class="avatar">TS</div><div class="name">Tess</div><div class="right"><span class="amount">$1,500</span><span class="pill pill-paid">✓ Paid</span></div></div>
+        <div class="row vt-row"><div class="avatar">DK</div><div class="name">Deno</div><div class="right"><span class="amount">$2,990</span><span class="pill pill-paid">✓ Paid</span></div></div>
+        <hr class="divider-thick" />
+        <div class="total-row"><span class="lbl">Total paid</span><span class="val" id="totalPaid" data-target="13450">$0</span></div>
+      </div>
+    </div>
+
+    <div class="trusted">
+      <span class="eyebrow">Trusted by agencies managing 2,000+ creators</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LOGO STRIP ===================== -->
+<section class="logos" style="padding-top:0;">
+  <div class="wrap center">
+    <div class="logo-row">
+      <span class="lg-sans lg-caps">Northbound</span>
+      <span class="lg-serif">Vextra</span>
+      <span class="lg-sans lg-caps">Luxe Mgmt</span>
+      <span class="lg-serif">Atelier 9</span>
+      <span class="lg-serif">Prime Pro</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EXPLORE ===================== -->
+<section id="explore">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Explore</span>
+      <h2>One platform, every part of the job.</h2>
+      <p>Dig into the pieces that matter to your agency.</p>
+    </div>
+
+    <div class="explore-list" id="exlist">
+      <a href="product.html" class="ex-row on">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">01</span><span class="lbl">Product</span></div>
+          <div class="ex-title">Payouts, revenue &amp; profit</div>
+          <div class="ex-desc">See how Traccr calculates every payout, tracks each revenue stream, and shows your true margin in real time.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+
+      <a href="integrations.html" class="ex-row">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">02</span><span class="lbl">Integrations</span></div>
+          <div class="ex-title">Every platform you run</div>
+          <div class="ex-desc">OnlyFans, Fansly, Fanvue, Reddit, MYM and Stripe — every income source under one roof.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+
+      <a href="security.html" class="ex-row">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">03</span><span class="lbl">Security</span></div>
+          <div class="ex-title">Built for money</div>
+          <div class="ex-desc">Stripe-handled payments, encryption at rest, role-based access, and a full audit trail.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+
+      <a href="pricing.html" class="ex-row">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">04</span><span class="lbl">Pricing</span></div>
+          <div class="ex-title">From $49 a month</div>
+          <div class="ex-desc">Three tiers that scale with your agency. Start small, change whenever you grow.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+
+      <a href="customers.html" class="ex-row">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20a5 5 0 0 0-3-4.6"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">05</span><span class="lbl">Customers</span></div>
+          <div class="ex-title">In their words</div>
+          <div class="ex-desc">How agencies running thousands of creators put their money operation on Traccr.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+
+      <a href="contact.html" class="ex-row">
+        <div class="ex-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 3z"/></svg></div>
+        <div class="ex-body">
+          <div class="ex-meta"><span class="idx">06</span><span class="lbl">Talk to us</span></div>
+          <div class="ex-title">See it on your numbers</div>
+          <div class="ex-desc">Prefer a walkthrough first? Book a 20-minute demo tailored to how your agency works.</div>
+        </div>
+        <span class="ex-link">Explore <span class="arrow">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FINAL CTA ===================== -->
+<section class="final" id="final">
+  <div class="wrap">
+    <h2>Take control of the money side.</h2>
+    <p>Set up your agency in minutes and pay your first team in one click.</p>
+    <div class="hero-cta">
+      <a href="get-started.html" class="btn btn-dark">Get Started <span class="arrow">→</span></a>
+      <a href="contact.html" class="btn btn-outline">Book a demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="logo">Traccr</a>
+        <p>The financial control center for creator agencies.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="#">Features</a><a href="#">Integrations</a><a href="#">Pricing</a><a href="#">Security</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#">Customers</a><a href="#">Book a demo</a><a href="#">About</a><a href="#">Careers</a>
+      </div>
+      <div class="foot-col">
+        <h4>Resources</h4>
+        <a href="#">FAQ</a><a href="#">Help center</a><a href="#">Support</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Traccr</span>
+      <span>For agency owners</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Nav border on scroll
+  const hdr = document.getElementById('hdr');
+  const onScroll = () => hdr.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Hero team card: gentle drifting highlight + live activity ticker (calm, slow)
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rows = [...document.querySelectorAll('.team .row')];
+    const atext = document.getElementById('atext');
+    if (!rows.length) return;
+
+    let i = 0;
+    const step = () => {
+      rows.forEach((r, n) => r.classList.toggle('active', n === i));
+      i = (i + 1) % rows.length;
+    };
+    setTimeout(() => { step(); setInterval(step, 2500); }, 1700); // begin after the entrance
+
+    const msgs = [
+      "Mara's OnlyFans earnings synced · $4,820",
+      "Koa replied to 14 chats · live inbox",
+      "New Reddit revenue tracked · Rin",
+      "Fansly subscription renewed · Mara",
+      "Payout sent to Amir · $2,140",
+    ];
+    let m = 0;
+    if (atext) setInterval(() => {
+      atext.classList.add('swap');
+      setTimeout(() => {
+        m = (m + 1) % msgs.length;
+        atext.textContent = msgs[m];
+        atext.classList.remove('swap');
+      }, 450);
+    }, 3200);
+  })();
+
+  // Explore hover highlight
+  const exRows = [...document.querySelectorAll('#exlist .ex-row')];
+  exRows.forEach(row => {
+    row.addEventListener('mouseenter', () => {
+      exRows.forEach(r => r.classList.remove('on'));
+      row.classList.add('on');
+    });
+  });
+
+  // Comparison demo: looping "manual spreadsheet vs Traccr" scene
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cmp = document.querySelector('.compare');
+  const fx = document.getElementById('fx');
+  const cellref = document.getElementById('cellref');
+  const refcell = document.getElementById('refcell');
+  const errBadge = document.querySelector('.panel .badge-red');
+  const bcells = [...document.querySelectorAll('.bcell')];
+  const vtRows = [...document.querySelectorAll('.vt-row')];
+  const paidPills = [...document.querySelectorAll('.vt-row .pill-paid')];
+  const allPaid = document.querySelector('.badge-allpaid');
+  const totalEl = document.getElementById('totalPaid');
+  const amounts = [2140, 6820, 1500, 2990];
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+
+  async function typeInto(el, text, cps) {
+    el.textContent = '';
+    el.appendChild(caret);
+    for (const ch of text) {
+      caret.insertAdjacentText('beforebegin', ch);
+      await sleep(1000 / cps + Math.random() * 80);
+    }
+  }
+
+  function countUp(to, dur) {
+    const from = parseInt(totalEl.textContent.replace(/[^0-9]/g, '')) || 0;
+    const t0 = performance.now();
+    const tick = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      totalEl.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function clearScene() {
+    cellref.textContent = '';
+    fx.textContent = '';
+    if (caret.parentNode) caret.parentNode.removeChild(caret);
+    bcells.forEach(c => { c.textContent = ''; c.classList.remove('typing'); });
+    refcell.innerHTML = '';
+    if (errBadge) errBadge.style.opacity = '0';
+    vtRows.forEach(r => r.classList.remove('in'));
+    paidPills.forEach(p => p.classList.remove('in'));
+    allPaid.classList.remove('in');
+    totalEl.textContent = '$0';
+  }
+
+  // Traccr side — fast, clean, already done
+  async function rightSide() {
+    let sum = 0;
+    for (let i = 0; i < vtRows.length; i++) {
+      vtRows[i].classList.add('in');
+      await sleep(150);
+      paidPills[i].classList.add('in');
+      sum += amounts[i];
+      countUp(sum, 300);
+      await sleep(260);
+    }
+    allPaid.classList.add('in');
+  }
+
+  // Spreadsheet side — slow, manual, error-prone
+  async function leftSide() {
+    const labels = ['B2', 'B3', 'B4', 'B5'];
+    for (let i = 0; i < bcells.length; i++) {
+      cellref.textContent = labels[i];
+      bcells[i].classList.add('typing');
+      await typeInto(bcells[i], String(amounts[i]), 7);
+      bcells[i].classList.remove('typing');
+      await sleep(520);
+    }
+    cellref.textContent = 'B9';
+    await sleep(420);
+    await typeInto(fx, '=SUM(B2:B8)', 7);
+    await sleep(650);
+    if (caret.parentNode) caret.parentNode.removeChild(caret);
+    refcell.innerHTML = '<span class="box">#REF!</span>';
+    if (errBadge) errBadge.style.opacity = '1';
+  }
+
+  async function runScene() {
+    cmp.classList.add('cmp-anim');
+    while (true) {
+      clearScene();
+      await sleep(550);
+      rightSide();          // runs in parallel — Traccr zips ahead and finishes fast
+      await leftSide();     // the long, laborious manual entry
+      await sleep(1600);    // brief hold, then loop again sooner
+    }
+  }
+
+  if (!reduceMotion) runScene();   // otherwise leave the static final state
+</script>
+</body>
+</html>

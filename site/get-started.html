@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Get Started — Traccr</title>
+<link rel="stylesheet" href="page.css" />
+<style>
+  body { background: #fff; }
+  .onb { display: grid; grid-template-columns: 384px 1fr; min-height: 100vh; }
+
+  /* ---------- Left rail (dark) ---------- */
+  .rail { background: #0a0a0a; color: #fff; padding: 44px 40px; display: flex; flex-direction: column; }
+  .rail .logo { color: #fff; font-family: var(--serif); font-weight: 700; font-size: 22px; }
+  .snav { list-style: none; margin: 54px 0 0; display: flex; flex-direction: column; flex: 1; }
+  .snav li { display: flex; gap: 16px; align-items: flex-start; padding: 15px 0; opacity: .42; transition: opacity .35s ease; }
+  .snav li.active { opacity: 1; }
+  .snav li.done { opacity: .85; }
+  .snav .sdot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #3a3a3a; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 14px; flex-shrink: 0; transition: all .35s ease; }
+  .snav li.active .sdot, .snav li.done .sdot { background: #fff; color: #0a0a0a; border-color: #fff; }
+  .snav .st { display: block; font-size: 14.5px; line-height: 1.3; }
+  .snav .sd { display: block; font-size: 12px; color: #8a9099; margin-top: 3px; }
+  .snav li.active .sd { color: #b6bbc0; }
+  .rail .quote { border-top: 1px solid #232323; padding-top: 22px; }
+  .rail .quote p { font-family: var(--serif); font-size: 15px; line-height: 1.5; color: #e6e6e6; }
+  .rail .quote .by { font-size: 12.5px; color: #8a9099; margin-top: 12px; }
+
+  /* ---------- Right content ---------- */
+  .stage { padding: 30px 56px 72px; display: flex; flex-direction: column; }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .stage-top a { color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+  .stage-top a:hover { color: var(--ink); }
+  .panes { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 0; }
+  .pane { width: 100%; max-width: 480px; display: none; }
+  .pane.on { display: block; animation: pfade .45s ease; }
+  @keyframes pfade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .pane h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -.02em; line-height: 1.12; }
+  .pane .psub { font-size: 15px; color: var(--gray); line-height: 1.6; margin-top: 12px; }
+
+  .carry { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 12.5px; color: var(--ink);
+    background: var(--fill); border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; }
+  .carry .d { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+
+  /* form */
+  .form { margin-top: 30px; }
+  .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field { margin-bottom: 20px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #374151; margin-bottom: 8px; }
+  .field input { width: 100%; font-family: var(--sans); font-size: 15px; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 9px; padding: 13px 14px; background: #fff; transition: border-color .2s ease; }
+  .field input:focus { outline: none; border-color: var(--ink); }
+
+  /* plan cards */
+  .pane.plan-pane { max-width: 920px; }
+  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+  .pcard { position: relative; text-align: left; cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 22px; display: flex; flex-direction: column; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+  .pcard:hover { border-color: #c9c9c9; transform: translateY(-2px); }
+  .pcard.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .pcard .pc-pop { position: absolute; top: -10px; left: 22px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+    background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 999px; }
+  .pcard .pc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .pcard .pc-name { font-family: var(--serif); font-size: 20px; letter-spacing: -.01em; }
+  .pc-radio { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid #cfcfcf; flex-shrink: 0; position: relative; margin-top: 3px; transition: border-color .2s; }
+  .pcard.sel .pc-radio { border-color: var(--ink); }
+  .pcard.sel .pc-radio::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--ink); }
+  .pcard .pc-price { font-family: var(--serif); font-size: 30px; letter-spacing: -.02em; margin-top: 16px; line-height: 1; }
+  .pcard .pc-price span { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .pcard .pc-for { font-size: 12.5px; color: var(--gray); line-height: 1.45; margin-top: 10px; }
+  .pcard ul { list-style: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 10px; }
+  .pcard li { font-size: 12.5px; color: #4b5563; line-height: 1.4; padding-left: 18px; position: relative; }
+  .pcard li::before { content: ""; position: absolute; left: 1px; top: 4px; width: 7px; height: 4px; border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(-45deg); }
+
+  /* step branching: custom (Agency) shows a needs form + confirmation instead of payment + download */
+  .pane .sub-needs, .pane .sub-confirm { display: none; }
+  .pane.custom .sub-pay, .pane.custom .sub-download { display: none; }
+  .pane.custom .sub-needs, .pane.custom .sub-confirm { display: block; }
+
+  .secure svg { width: 13px; height: 13px; stroke: var(--muted); fill: none; stroke-width: 1.6; vertical-align: -2px; margin-right: 5px; }
+  .cbtns { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+
+  /* overview summary */
+  .summary { margin-top: 28px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .srow { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); font-size: 14.5px; }
+  .srow .sk { color: var(--gray); }
+  .srow .sv { color: var(--ink); font-weight: 500; }
+  .srow.total { background: #fafafa; border-bottom: 0; padding: 20px; }
+  .srow.total .sk { color: var(--ink); font-size: 15px; }
+  .srow.total .sv { font-family: var(--serif); font-size: 24px; font-weight: 400; }
+  .incl { margin-top: 20px; font-size: 13px; color: var(--gray); line-height: 1.7; }
+  .incl b { color: var(--ink); font-weight: 600; }
+
+  /* payment */
+  .paybar { margin-top: 26px; margin-bottom: 6px; display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .paybar .pl { font-size: 13px; color: var(--gray); }
+  .paybar .pa { font-family: var(--serif); font-size: 26px; letter-spacing: -.02em; }
+  .secure { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+  /* download / success */
+  .done-mark { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; margin-bottom: 26px; }
+  .done-mark svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .dl { margin-top: 30px; display: flex; gap: 14px; }
+  .dl-btn { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 18px 18px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px; transition: all .22s cubic-bezier(.22,1,.36,1); }
+  .dl-btn:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 18px 38px -24px rgba(17,24,39,.4); }
+  .dl-btn svg { width: 26px; height: 26px; fill: var(--ink); flex-shrink: 0; }
+  .dl-btn .dt { display: block; font-size: 11.5px; color: var(--muted); }
+  .dl-btn .dn { display: block; font-size: 15px; color: var(--ink); margin-top: 2px; }
+  .webapp { margin-top: 26px; font-size: 14px; }
+  .webapp a { color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+  .webapp a .arrow { transition: transform .18s; }
+  .webapp a:hover .arrow { transform: translateX(3px); }
+  .receipt { margin-top: 22px; font-size: 13px; color: var(--muted); }
+
+  /* footer nav */
+  .pnav { display: flex; align-items: center; justify-content: space-between; margin-top: 38px; }
+  .pnav .ghost { font-size: 14.5px; color: var(--gray); cursor: pointer; background: none; border: 0; display: inline-flex; align-items: center; gap: 8px; }
+  .pnav .ghost:hover { color: var(--ink); }
+  .pnav .spacer { flex: 1; }
+  .signin { font-size: 13.5px; color: var(--muted); margin-top: 20px; }
+  .signin a { color: var(--ink); border-bottom: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .onb { grid-template-columns: 1fr; }
+    .rail { padding: 28px 24px; }
+    .snav { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; }
+    .snav li { padding: 4px 0; }
+    .snav .sd, .rail .quote { display: none; }
+    .stage { padding: 26px 24px 56px; }
+    .frow { grid-template-columns: 1fr; }
+    .dl { flex-direction: column; }
+    .plan-grid { grid-template-columns: 1fr; }
+    .pane.plan-pane { max-width: 480px; }
+  }
+</style>
+</head>
+<body>
+<div class="onb">
+  <!-- ---------------- Left rail ---------------- -->
+  <aside class="rail">
+    <a href="index.html" class="logo">Traccr</a>
+    <ol class="snav" id="snav">
+      <li data-s="0"><span class="sdot">1</span><span><span class="st">Create your account</span><span class="sd">Your agency &amp; login</span></span></li>
+      <li data-s="1"><span class="sdot">2</span><span><span class="st">Choose your plan</span><span class="sd">Starter, Studio or Agency</span></span></li>
+      <li data-s="2"><span class="sdot">3</span><span><span class="st">Overview</span><span class="sd">Review before you pay</span></span></li>
+      <li data-s="3"><span class="sdot">4</span><span><span class="st" id="r4t">Payment</span><span class="sd" id="r4d">Secured by Stripe</span></span></li>
+      <li data-s="4"><span class="sdot">5</span><span><span class="st" id="r5t">Download</span><span class="sd" id="r5d">macOS, Windows or web</span></span></li>
+    </ol>
+    <div class="quote">
+      <p>"Set up in an afternoon. Paid the whole team in a click."</p>
+      <div class="by">Northbound · agency owner</div>
+    </div>
+  </aside>
+
+  <!-- ---------------- Right stage ---------------- -->
+  <main class="stage">
+    <div class="stage-top">
+      <span id="stepCount">Step 1 of 5</span>
+      <a href="index.html">← Back to traccr.com</a>
+    </div>
+
+    <div class="panes">
+      <!-- STEP 1 — Account -->
+      <section class="pane on" data-p="0">
+        <h2>Create your account</h2>
+        <p class="psub">Start running the money side of your agency. Takes about two minutes — no card needed yet.</p>
+        <div class="form">
+          <div class="field full"><label>Agency name</label><input type="text" placeholder="Northbound Management" /></div>
+          <div class="frow">
+            <div class="field"><label>Your name</label><input type="text" placeholder="Jordan Reyes" /></div>
+            <div class="field"><label>Work email</label><input id="email" type="email" placeholder="you@agency.com" /></div>
+          </div>
+          <div class="field full"><label>Password</label><input type="password" placeholder="At least 8 characters" /></div>
+        </div>
+        <div class="pnav">
+          <div class="spacer"></div>
+          <button class="btn btn-dark" onclick="go(1)">Continue <span class="arrow">→</span></button>
+        </div>
+      </section>
+
+      <!-- STEP 2 — Plan -->
+      <section class="pane plan-pane" data-p="1">
+        <h2>Choose your plan</h2>
+        <p class="psub">Pick where you're starting — you can change it whenever you grow. Nothing's locked in, cancel anytime.</p>
+        <div class="carry" id="carry" style="display:none;"><span class="d"></span>Carried over from pricing — change it if you like.</div>
+        <div class="plan-grid" id="plans">
+          <button class="pcard" data-plan="starter" onclick="pick('starter')">
+            <div class="pc-top"><span class="pc-name">Starter</span><span class="pc-radio"></span></div>
+            <div class="pc-price">$49<span>/mo</span></div>
+            <div class="pc-for">For a single team finding its feet.</div>
+            <ul><li>1 department</li><li>Up to 10 team members</li><li>Payouts &amp; splits</li><li>Expense tracking</li></ul>
+          </button>
+          <button class="pcard" data-plan="studio" onclick="pick('studio')">
+            <span class="pc-pop">Most popular</span>
+            <div class="pc-top"><span class="pc-name">Studio</span><span class="pc-radio"></span></div>
+            <div class="pc-price">$149<span>/mo</span></div>
+            <div class="pc-for">For agencies running multiple departments.</div>
+            <ul><li>Unlimited departments</li><li>Up to 50 team members</li><li>Tracking-link imports</li><li>Role-based access</li><li>Priority support</li></ul>
+          </button>
+          <button class="pcard" data-plan="agency" onclick="pick('agency')">
+            <div class="pc-top"><span class="pc-name">Agency</span><span class="pc-radio"></span></div>
+            <div class="pc-price">Custom</div>
+            <div class="pc-for">For scaled operations with bespoke needs.</div>
+            <ul><li>Unlimited everything</li><li>Dedicated onboarding</li><li>Custom roles &amp; labels</li><li>White-glove support</li></ul>
+          </button>
+        </div>
+        <div class="pnav">
+          <button class="ghost" onclick="go(0)">← Back</button>
+          <div class="spacer"></div>
+          <button class="btn btn-dark" onclick="go(2)">Continue <span class="arrow">→</span></button>
+        </div>
+      </section>
+
+      <!-- STEP 3 — Overview -->
+      <section class="pane" data-p="2">
+        <h2>Review your setup</h2>
+        <p class="psub">One last look before payment. You can still change anything.</p>
+        <div class="summary">
+          <div class="srow"><span class="sk">Account</span><span class="sv" id="ovEmail">you@agency.com</span></div>
+          <div class="srow"><span class="sk">Plan</span><span class="sv" id="ovPlan">Studio</span></div>
+          <div class="srow"><span class="sk">Billing</span><span class="sv" id="ovBilling">Monthly · cancel anytime</span></div>
+          <div class="srow total"><span class="sk" id="ovDueLabel">Due today</span><span class="sv" id="ovTotal">$149.00</span></div>
+        </div>
+        <p class="incl" id="ovIncl"><b>Studio</b> includes unlimited departments, up to 50 team members, tracking-link imports, role-based access and priority support.</p>
+        <div class="pnav">
+          <button class="ghost" onclick="go(1)">← Back</button>
+          <div class="spacer"></div>
+          <button class="btn btn-dark" id="ovBtn" onclick="go(3)">Continue to payment <span class="arrow">→</span></button>
+        </div>
+      </section>
+
+      <!-- STEP 4 — Payment (paid plans)  /  Needs questionnaire (custom Agency) -->
+      <section class="pane" data-p="3">
+        <!-- paid plans: payment -->
+        <div class="sub sub-pay">
+          <h2>Payment details</h2>
+          <p class="psub">You won't be charged until your plan starts. Cancel anytime.</p>
+          <div class="paybar"><span class="pl">Due today · <span id="payPlan">Studio</span>, monthly</span><span class="pa" id="payAmount">$149.00</span></div>
+          <div class="form">
+            <div class="field full"><label>Name on card</label><input type="text" placeholder="Jordan Reyes" /></div>
+            <div class="field full"><label>Card number</label><input type="text" placeholder="1234 1234 1234 1234" /></div>
+            <div class="frow">
+              <div class="field"><label>Expiry</label><input type="text" placeholder="MM / YY" /></div>
+              <div class="field"><label>CVC</label><input type="text" placeholder="123" /></div>
+            </div>
+            <div class="frow">
+              <div class="field"><label>Country</label><input type="text" placeholder="United States" /></div>
+              <div class="field"><label>Postal code</label><input type="text" placeholder="90001" /></div>
+            </div>
+          </div>
+          <div class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Encrypted &amp; handled by Stripe — we never store your card.</div>
+          <div class="pnav">
+            <button class="ghost" onclick="go(2)">← Back</button>
+            <div class="spacer"></div>
+            <button class="btn btn-dark" onclick="go(4)">Start subscription <span class="arrow">→</span></button>
+          </div>
+        </div>
+
+        <!-- custom plan: tell us what you need -->
+        <div class="sub sub-needs">
+          <h2>Tell us about your agency</h2>
+          <p class="psub">A custom plan means we shape Traccr around how you actually run. Share a little here and our team will reach out with the right setup and pricing — no card needed.</p>
+          <div class="form">
+            <div class="frow">
+              <div class="field"><label>Creators managed</label><input type="text" placeholder="e.g. 120" /></div>
+              <div class="field"><label>Team size</label><input type="text" placeholder="e.g. 18 staff" /></div>
+            </div>
+            <div class="field full"><label>Platforms you run</label><input type="text" placeholder="OnlyFans, Fansly, Reddit…" /></div>
+            <div class="field full"><label>What are you using today?</label><input type="text" placeholder="Spreadsheets, another tool…" /></div>
+            <div class="field full"><label>What do you most need from Traccr?</label><textarea rows="3" placeholder="Per-department P&amp;L, custom roles, integrations, migration help…"></textarea></div>
+          </div>
+          <div class="pnav">
+            <button class="ghost" onclick="go(2)">← Back</button>
+            <div class="spacer"></div>
+            <button class="btn btn-dark" onclick="go(4)">Submit &amp; continue <span class="arrow">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5 — Download (paid plans)  /  Confirmation (custom Agency) -->
+      <section class="pane" data-p="4">
+        <!-- paid plans: download -->
+        <div class="sub sub-download">
+          <div class="done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg></div>
+          <h2>You're all set.</h2>
+          <p class="psub">Your agency is live on Traccr. Download the desktop app for your machine, or jump straight into the web app.</p>
+          <div class="dl">
+            <a class="dl-btn" href="#">
+              <svg viewBox="0 0 24 24"><path d="M16.36 1.43c0 1.14-.42 2.2-1.25 3.06-.83.86-1.84 1.36-2.93 1.27-.03-1.1.45-2.2 1.24-3.02.78-.84 1.95-1.4 2.92-1.51.02.07.02.13.02.2z"/><path d="M20.5 17.1c-.3.7-.45 1-.83 1.62-.54.86-1.3 1.93-2.24 1.94-.84.01-1.05-.55-2.18-.54-1.13.01-1.37.55-2.2.54-.94-.01-1.66-.97-2.2-1.83-1.5-2.4-1.66-5.22-.73-6.72.66-1.07 1.7-1.7 2.68-1.7 1 0 1.62.55 2.45.55.8 0 1.29-.55 2.45-.55.87 0 1.8.48 2.46 1.3-2.16 1.18-1.8 4.25.11 5.39z"/></svg>
+              <span><span class="dt">Download for</span><span class="dn">macOS</span></span>
+            </a>
+            <a class="dl-btn" href="#">
+              <svg viewBox="0 0 24 24"><path d="M3 5.4l7.5-1.03v7.05H3zM11.3 4.25L21 3v8.42h-9.7zM3 12.22h7.5v7.05L3 18.24zM11.3 12.22H21V21l-9.7-1.25z"/></svg>
+              <span><span class="dt">Download for</span><span class="dn">Windows</span></span>
+            </a>
+          </div>
+          <div class="webapp"><a href="index.html">Or open the web app <span class="arrow">→</span></a></div>
+          <div class="receipt" id="receipt">We've emailed a receipt to you@agency.com.</div>
+        </div>
+
+        <!-- custom plan: confirmation -->
+        <div class="sub sub-confirm">
+          <div class="done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg></div>
+          <h2>We'll be in touch.</h2>
+          <p class="psub">Thanks for the detail. Our team will review what your agency needs and reach out within one business day to tailor your Agency plan — pricing, onboarding and all.</p>
+          <div class="receipt" id="confirmEmail">We'll contact you at you@agency.com.</div>
+          <div class="cbtns">
+            <a class="btn btn-dark" href="index.html">Back to traccr.com</a>
+            <a class="btn btn-outline" href="product.html">Explore the product</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const PLANS = {
+    starter: { name: 'Starter', price: '$49.00', perMo: true, incl: '<b>Starter</b> includes 1 department, up to 10 team members, payouts &amp; splits, and expense tracking.' },
+    studio:  { name: 'Studio',  price: '$149.00', perMo: true, incl: '<b>Studio</b> includes unlimited departments, up to 50 team members, tracking-link imports, role-based access and priority support.' },
+    agency:  { name: 'Agency',  price: 'Custom',  perMo: false, incl: '<b>Agency</b> includes unlimited everything, dedicated onboarding, custom roles &amp; labels and white-glove support. Our team tailors your quote.' },
+  };
+  let step = 0, selected = 'studio', email = 'you@agency.com';
+  const snav = [...document.querySelectorAll('#snav li')];
+  const panes = [...document.querySelectorAll('.pane')];
+  const planOpts = [...document.querySelectorAll('.pcard')];
+
+  function render() {
+    snav.forEach((li, n) => {
+      li.classList.toggle('active', n === step);
+      li.classList.toggle('done', n < step);
+      li.querySelector('.sdot').innerHTML = n < step ? '✓' : (n + 1);
+    });
+    panes.forEach((p, n) => p.classList.toggle('on', n === step));
+    document.getElementById('stepCount').textContent = 'Step ' + (step + 1) + ' of 5';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function go(n) {
+    if (n === 2) {            // entering overview — capture email
+      const e = document.getElementById('email').value.trim();
+      if (e) email = e;
+      sync();
+    }
+    step = Math.max(0, Math.min(4, n));
+    render();
+  }
+  function pick(key) {
+    selected = key;
+    planOpts.forEach(o => o.classList.toggle('sel', o.dataset.plan === key));
+    sync();
+  }
+  function sync() {
+    const p = PLANS[selected];
+    const custom = !p.perMo;
+    // overview
+    document.getElementById('ovEmail').textContent = email;
+    document.getElementById('ovPlan').textContent = p.name + (custom ? '' : ' · monthly');
+    document.getElementById('ovBilling').textContent = custom ? 'Tailored by our team' : 'Monthly · cancel anytime';
+    document.getElementById('ovDueLabel').textContent = custom ? 'Pricing' : 'Due today';
+    document.getElementById('ovTotal').textContent = custom ? 'Custom quote' : p.price;
+    document.getElementById('ovIncl').innerHTML = p.incl;
+    document.getElementById('ovBtn').innerHTML = custom
+      ? 'Continue <span class="arrow">→</span>'
+      : 'Continue to payment <span class="arrow">→</span>';
+    // payment (paid plans)
+    document.getElementById('payPlan').textContent = p.name;
+    document.getElementById('payAmount').textContent = p.price;
+    // success / confirmation
+    document.getElementById('receipt').textContent = "We've emailed a receipt to " + email + '.';
+    document.getElementById('confirmEmail').textContent = "We'll contact you at " + email + '.';
+    // branch steps 4 & 5 + rail labels for the custom path
+    document.querySelector('.pane[data-p="3"]').classList.toggle('custom', custom);
+    document.querySelector('.pane[data-p="4"]').classList.toggle('custom', custom);
+    document.getElementById('r4t').textContent = custom ? 'Your needs' : 'Payment';
+    document.getElementById('r4d').textContent = custom ? 'Tell us what you need' : 'Secured by Stripe';
+    document.getElementById('r5t').textContent = custom ? 'Confirmation' : 'Download';
+    document.getElementById('r5d').textContent = custom ? "We'll reach out" : 'macOS, Windows or web';
+  }
+
+  // Interconnect: pre-select a plan passed from the pricing page
+  (function () {
+    const q = new URLSearchParams(location.search).get('plan');
+    if (q && PLANS[q]) {
+      selected = q;
+      document.getElementById('carry').style.display = 'inline-flex';
+    }
+    planOpts.forEach(o => o.classList.toggle('sel', o.dataset.plan === selected));
+    sync();
+    const hs = (location.hash.match(/s=(\d)/) || [])[1];
+    if (hs) step = Math.max(0, Math.min(4, +hs));
+    render();
+  })();
+</script>
+</body>
+</html>
